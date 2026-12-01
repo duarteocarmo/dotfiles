@@ -10,10 +10,8 @@
   "theme": "modus-operandi/modus-vivendi",
   "packages": [
     "npm:@juicesharp/rpiv-ask-user-question",
-    "npm:pi-autoresearch",
     "npm:@juicesharp/rpiv-todo",
     "npm:@narumitw/pi-usage",
-    "npm:pi-schedule-prompt",
     "npm:pi-web-access",
     "https://github.com/earendil-works/pi-claude-code"
   ],
@@ -34,7 +32,6 @@
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-autoresearch\",\"scope\":\"user\"}": "2.0.0",
-    "{\"source\":\"npm:pi-schedule-prompt\",\"scope\":\"user\"}": "0.5.1",
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
     "{\"source\":\"npm:@narumitw/pi-usage\",\"scope\":\"user\"}": "0.70.4"
   }
