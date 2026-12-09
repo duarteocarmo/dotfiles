@@ -427,6 +427,19 @@ function terminateChildProcess({ child, immediate }: { child: ChildProcess; imme
 	child.once("exit", () => clearTimeout(killTimer));
 }
 
+const REX_TASKS_ID = "pi-tasks";
+const REX_TASKS_CLEAR = `\u001b]7501;state=clear:id=${REX_TASKS_ID}\u0007`;
+
+function formatRexTasksRecord(active: ManagedTask[]): string {
+	const raw =
+		active.length === 1
+			? formatTaskTitle(active[0])
+			: `${active.length} background tasks: ${formatTaskTitle(active[0])}`;
+	const clean = raw.replace(/[\u0000-\u001F\u007F-\u009F]+/g, " ").trim().slice(0, 120) || "Background task running";
+	const msg = Buffer.from(clean, "utf8").toString("base64");
+	return `\u001b]7501;state=working:id=${REX_TASKS_ID}:app=pi:msg=${msg}\u0007`;
+}
+
 export default function tasksExtension(pi: ExtensionAPI) {
 	const tasks: ManagedTask[] = [];
 	const activeChildren = new Set<ChildProcess>();
@@ -435,12 +448,33 @@ export default function tasksExtension(pi: ExtensionAPI) {
 	let currentCtx: ExtensionContext | undefined;
 	let tasksPanelOpen = false;
 	let refreshOverlay: (() => void) | undefined;
+	let lastRexStatus: string | undefined;
+
+	function clearRexStatus(): void {
+		if (!lastRexStatus) return;
+		if (process.stdout.isTTY) process.stdout.write(REX_TASKS_CLEAR);
+		lastRexStatus = undefined;
+	}
+
+	function syncRexStatus(running: ManagedTask[]): void {
+		if (!currentCtx?.hasUI || !process.stdout.isTTY || isShuttingDown) return;
+		const active = running.filter((task) => !task.isDaemon);
+		if (active.length === 0) {
+			clearRexStatus();
+			return;
+		}
+		const record = formatRexTasksRecord(active);
+		if (record === lastRexStatus) return;
+		process.stdout.write(record);
+		lastRexStatus = record;
+	}
 
 	function syncUi(): void {
 		const ctx = currentCtx;
 		if (!ctx?.hasUI || isShuttingDown) return;
 
 		const running = tasks.filter((task) => task.status === "running");
+		syncRexStatus(running);
 		if (running.length === 0) {
 			ctx.ui.setWidget("tasks", undefined);
 			ctx.ui.setStatus("tasks", undefined);
@@ -596,6 +630,7 @@ export default function tasksExtension(pi: ExtensionAPI) {
 		activeChildren.clear();
 		tasks.length = 0;
 
+		clearRexStatus();
 		if (currentCtx?.hasUI) {
 			currentCtx.ui.setWidget("tasks", undefined);
 			currentCtx.ui.setStatus("tasks", undefined);
