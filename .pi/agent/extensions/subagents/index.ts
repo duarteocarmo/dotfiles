@@ -485,6 +485,13 @@ export default function subagentsExtension(pi: ExtensionAPI) {
             run.latestText = text || run.latestText;
             run.contextTokens = message.usage.totalTokens;
             addUsage(run.usage, message.usage);
+            pi.appendUsage({
+              kind: "subagent",
+              provider: message.provider,
+              model: message.model,
+              usage: message.usage,
+              note: params.title,
+            });
             if (text) {
               addTimelineEvent({
                 run,

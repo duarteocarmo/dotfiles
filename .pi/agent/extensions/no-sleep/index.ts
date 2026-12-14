@@ -79,8 +79,9 @@ export default function noSleepExtension(pi: ExtensionAPI): void {
         const remaining = width - visibleWidth(left) - visibleWidth(label);
         if (remaining < 1) return lines;
 
-        lines[0] = left + ctx.ui.theme.fg("dim", label) + borderColor("─".repeat(remaining));
-        return lines;
+        const out = [...lines];
+        out[0] = left + ctx.ui.theme.fg("dim", label) + borderColor("─".repeat(remaining));
+        return out;
       };
       return editor;
     };

@@ -148,6 +148,14 @@ export default function btwExtension(pi: ExtensionAPI) {
 
 						if (abortController.signal.aborted) return;
 						const finalMsg = await stream.result();
+						if (finalMsg.usage && finalMsg.usage.totalTokens > 0) {
+							pi.appendUsage({
+								kind: "btw",
+								provider: finalMsg.provider,
+								model: finalMsg.model,
+								usage: finalMsg.usage,
+							});
+						}
 						if (!answer && !errorText) {
 							const textParts = finalMsg.content
 								.filter((c): c is { type: "text"; text: string } => c.type === "text")
