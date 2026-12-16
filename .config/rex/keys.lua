@@ -7,6 +7,7 @@ local bindings = {
 	{ "l", "pane.focus", { direction = "right" } },
 	{ "shift+5", "pane.split", { direction = "right" } },
 	{ "shift+'", "pane.split", { direction = "down" } },
+	{ "g", "rexplorer" },
 	{ "z", "pane.zoom" },
 	{ "x", "close_pane_or_tab" },
 
@@ -46,6 +47,44 @@ local function window_block_count(view, block_id)
 	end
 	return 0
 end
+
+rex.action({
+	name = "rexplorer",
+	title = "Open Rexplorer",
+	run = function(ctx)
+		assert(ctx.block_id, "No focused pane")
+		local args = { session_id = ctx.session_id, block_id = ctx.block_id }
+		local pwd = rex.block.call("com.superlogical.terminal", "pwd", args)
+		local path = pwd and pwd.pwd
+		if path and path:match("^file://") then
+			path = path:gsub("^file://[^/]*", ""):gsub("%%(%x%x)", function(hex)
+				return string.char(tonumber(hex, 16))
+			end)
+		end
+		if not path or path == "" then
+			local process = rex.block.call("com.superlogical.terminal", "process", args)
+			path = process and process.foreground and process.foreground.cwd
+				or process and process.child and process.child.cwd
+		end
+		assert(path and path ~= "", "Cannot determine focused pane's working directory")
+		local result, err = rex.session.new_split({
+			anchor_id = ctx.block_id,
+			direction = "horizontal",
+			side = "after",
+			focus = true,
+			layout = rex.layout.block({
+				flavor = "com.superlogical.terminal.shell",
+				options = {
+					cwd = path,
+					shell = "none",
+					command = { "/bin/sh", "-c", 'exec "$HOME/.config/rex/scripts/rexplorer"' },
+				},
+			}),
+		})
+		if err then error(err, 0) end
+		return result
+	end,
+})
 
 rex.action({
 	name = "close_pane_or_tab",

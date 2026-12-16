@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:/opt/homebrew/bin:/usr/local/bin:$PATH"
+root=$(git rev-parse --show-toplevel) || exit 1
+prefix=$(git rev-parse --show-prefix)
+export REXPLORER_START="$prefix${1:-}"
+cd "$root"
+exec nvim --clean -n -i NONE -M --cmd 'set nomodeline' \
+    -c 'lua dofile(vim.fn.expand("~/.config/rex/scripts/rexplorer.lua"))'

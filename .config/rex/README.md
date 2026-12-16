@@ -1,3 +1,30 @@
+# Rexplorer
+
+Press **Ctrl+B, then g** to open a repository browser in a right split for the focused pane’s Git repo. Run `~/.config/rex/scripts/rexplorer` to use the current pane instead. Requires Git and Neovim 0.10+. Rexplorer skips your editor configuration but uses the `modus-themes.nvim` package and Tree-sitter parsers installed by [the Neovim setup](../nvim/init.lua). Without them, it falls back to Neovim’s default colors and syntax highlighting.
+
+| Key | Action |
+| --- | --- |
+| `j` / `k` | Next / previous tree entry |
+| `h` / `l` | Collapse or go to parent / expand or enter |
+| `H` / `L` | Previous / next visible folder |
+| `gg` / `G` | First / last tree entry, or first / last preview line while zoomed |
+| `z` / `Z` | Toggle all folds / expand all folders |
+| `/` / `Esc` | Filter paths with fuzzy search / clear filter |
+| `Enter` | Toggle folder or zoom preview. `Esc` leaves zoom. |
+| `e` | Open the selected regular file in your configured Neovim; return to Rexplorer on exit |
+| `J` / `K` | Scroll the preview down / up |
+| `Ctrl+D` / `Ctrl+U` | Scroll half a page |
+| `Tab` | Toggle tracked files and changes (staged, unstaged, untracked) |
+| `[` / `]` | Previous / next diff hunk |
+| `t` | Cycle the four Modus palettes. Auto (default) follows the terminal’s light/dark setting. |
+| `?` / `r` / `q` | Help / refresh / quit |
+
+Rexplorer caches the two trees and the most recent previews. Press `r` to refresh Git state and clear previews after external changes. Switching modes also checks Git in the background when the snapshot is over two seconds old.
+
+Previews are read-only. Press `e` or click **e edit** to edit the working-tree file, even when viewing a diff. Quit Neovim to refresh the preview and Git status.
+
+Click a folder to toggle it, a file to preview it, or the tree title to switch modes. Double-click to zoom, scroll either panel with the wheel, or click × to quit.
+
 # Rex session names
 
 Install Rex and start its server, then run this on each machine after syncing the dotfiles:
