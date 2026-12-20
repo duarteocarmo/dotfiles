@@ -1,8 +1,8 @@
 {
   "lastChangelogVersion": "1.10.0",
-  "defaultProvider": "openai-codex",
-  "defaultModel": "gpt-6.3-astra",
-  "defaultThinkingLevel": "medium",
+  "defaultProvider": "munito-eu",
+  "defaultModel": "deepseek-ai/deepseek-v4.1-flash-1214",
+  "defaultThinkingLevel": "high",
   "defaultTools": [
     "+codemode"
   ],
@@ -24,16 +24,18 @@
   "tuiMode": "fullscreen",
   "outputPad": 1,
   "enabledModels": [
-    "github-copilot/gemini-4-neon:medium",
+    "munito-eu/deepseek-ai/deepseek-v4.1-flash-1214:high",
+    "deepseek/deepseek-flash:high",
     "openai-codex/gpt-6.3-astra:medium",
-    "claude-code/claude-opus-5-5:high",
+    "github-copilot/gemini-4-neon:high",
     "openai-codex/gpt-6.2-sol:high",
     "openai-codex/gpt-6.1-terra:high",
+    "openai-codex/gpt-6-luna:high",
     "github-copilot/claude-opus-5.5:high"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-autoresearch\",\"scope\":\"user\"}": "2.0.0",
-    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
-    "{\"source\":\"npm:@narumitw/pi-usage\",\"scope\":\"user\"}": "0.71.1"
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.49.0",
+    "{\"source\":\"npm:@narumitw/pi-usage\",\"scope\":\"user\"}": "0.71.4"
   }
 }

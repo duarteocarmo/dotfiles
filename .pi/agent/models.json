@@ -1,4 +1,5 @@
 {
+  "$schema": "https://pi.dev/schemas/models.schema.json",
   "providers": {
     "mlx-lm": {
       "baseUrl": "http://localhost:8080/v1",
@@ -7,6 +8,68 @@
       "models": [
         {
           "id": "mlx-community/Qwen3.6-35B-A3B-AntiLoop-NVFP4"
+        }
+      ]
+    },
+    "munito-eu": {
+      "name": "Munito AI (EU)",
+      "baseUrl": "https://api.eu.munito.ai/inference/v1",
+      "apiKey": "$MUNITO_API_KEY",
+      "api": "openai-completions",
+      "models": [
+        {
+          "id": "deepseek-ai/deepseek-v4.1-flash-1214",
+          "name": "DeepSeek-V4.1-Flash-1214",
+          "reasoning": true,
+          "input": ["text", "image"],
+          "contextWindow": 1048576,
+          "maxTokens": 943718,
+          "cost": {
+            "input": 0.25,
+            "output": 1.0,
+            "cacheRead": 0.005,
+            "cacheWrite": 0.25
+          },
+          "thinkingLevelMap": {
+            "off": "none",
+            "xhigh": "xhigh",
+            "max": "max"
+          },
+          "compat": {
+            "supportsStore": false,
+            "supportsDeveloperRole": false,
+            "maxTokensField": "max_tokens",
+            "supportsLongCacheRetention": false,
+            "sendSessionAffinityHeaders": true,
+            "sessionAffinityFormat": "openai-nosession"
+          }
+        },
+        {
+          "id": "munito/deepseek-v4.1-flash-1017-abliterated",
+          "name": "DeepSeek-V4.1-Flash-1017 Abliterated",
+          "reasoning": true,
+          "input": ["text", "image"],
+          "contextWindow": 1048576,
+          "maxTokens": 943718,
+          "cost": {
+            "input": 0.3,
+            "output": 1.0,
+            "cacheRead": 0.02,
+            "cacheWrite": 0.3
+          },
+          "thinkingLevelMap": {
+            "off": "none",
+            "xhigh": "xhigh",
+            "max": "max"
+          },
+          "compat": {
+            "supportsStore": false,
+            "supportsDeveloperRole": false,
+            "maxTokensField": "max_tokens",
+            "supportsLongCacheRetention": false,
+            "sendSessionAffinityHeaders": true,
+            "sessionAffinityFormat": "openai-nosession"
+          }
         }
       ]
     }
