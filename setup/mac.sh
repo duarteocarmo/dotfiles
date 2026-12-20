@@ -348,9 +348,6 @@ main() {
   install_homebrew
   log "Homebrew ready."
 
-  install_taps
-  log "Homebrew taps ready."
-
   install_formulae
   log "Homebrew formulae ready."
 
@@ -366,6 +363,7 @@ main() {
   run_optional "fish" setup_fish
   run_optional "Atuin history" setup_atuin_history
   run_optional "git" setup_git
+  run_optional "Personal menu apps" "$HOME/.config/personal-apps/install.sh"
 
   brew cleanup || true
 

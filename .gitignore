@@ -20,6 +20,15 @@
 !.config/mise/
 !.config/mise/config.toml
 
+# Personal macOS menu apps
+!.config/personal-apps/
+!.config/personal-apps/*.swift
+!.config/personal-apps/install.sh
+!.config/personal-apps/README.md
+!.config/personal-apps/Logos/
+!.config/personal-apps/Logos/*.png
+!.config/personal-apps/Logos/*LICENSE
+
 # Track Rex config, extensions, and scripts
 !.config/rex/
 !.config/rex/**
@@ -32,6 +41,10 @@
 !.config/herdr-app/
 !.config/herdr-app/settings.json
 !.config/herdr-app/keys.json
+
+# Track OpenLogi config
+!.config/openlogi/
+!.config/openlogi/config.toml
 
 # Track lazygit config
 !Library/
