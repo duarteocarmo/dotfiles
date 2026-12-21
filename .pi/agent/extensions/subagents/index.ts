@@ -17,9 +17,8 @@ import {
 import { Container, Markdown, Spacer, Text } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
 
-const DEFAULT_MODEL = "openai-codex/gpt-6.1-terra";
-const THINKING_LEVELS = ["low", "medium", "high"] as const;
-const DEFAULT_THINKING_LEVEL = "medium";
+const THINKING_LEVELS = ["off", "minimal", "low", "medium"] as const;
+const DEFAULT_THINKING_LEVEL: ThinkingLevel = "low";
 const TOOL_DESCRIPTION =
   "Use this tool to delegate a task to an isolated subagent. Running independent tasks in parallel across subagents can speed up the work. Subagents should report promptly without sleeping, polling, or waiting for external changes.";
 const PROMPT_SNIPPET = "Delegate any work that can run independently in parallel";
@@ -28,7 +27,7 @@ const PROMPT_GUIDELINES = [
   "Use subagent to keep verbose investigations, logs, and intermediate results out of the main context. Request concise findings.",
   "Start independent subagent calls in parallel. Work on a separate task without duplicating their work.",
   "Use subagent for independent review of nontrivial code changes before finishing.",
-  "Choose subagent reasoning by task difficulty. Use low for routine inspections, medium for typical work, and high for difficult debugging or review.",
+  "Choose subagent reasoning by task difficulty. Default to low; medium is the maximum, for difficult work.",
   "Give each subagent full context and a clear deliverable. Assign non-overlapping files to parallel implementations.",
   "Give each subagent one current task. Never delegate sleeping, polling, waiting for external changes, or monitoring. Handle follow-up checks yourself.",
 ];
@@ -39,7 +38,7 @@ const TIMELINE_LIMIT = 60;
 const CHILD_POLICY =
   "Complete one task and report promptly. Do not sleep, poll, or wait for external changes.";
 
-type ThinkingLevel = (typeof THINKING_LEVELS)[number];
+type ThinkingLevel = (typeof THINKING_LEVELS)[number] | "high" | "xhigh" | "max";
 type RunStatus = "running" | "done" | "error";
 type TimelineStatus = "running" | "done" | "error";
 
@@ -356,26 +355,15 @@ export default function subagentsExtension(pi: ExtensionAPI) {
       prompt: Type.String({ minLength: 1, description: "Complete, self-contained task for the subagent" }),
       thinkingLevel: Type.Optional(
         StringEnum(THINKING_LEVELS, {
-          description: `Reasoning effort: ${THINKING_LEVELS.join(", ")}. Defaults to ${DEFAULT_THINKING_LEVEL}.`,
+          description: `Reasoning effort: ${THINKING_LEVELS.join(", ")}. Defaults to ${DEFAULT_THINKING_LEVEL}; capped at medium.`,
           default: DEFAULT_THINKING_LEVEL,
-        }),
-      ),
-      model: Type.Optional(
-        Type.String({
-          minLength: 1,
-          description: `Model as provider/model-id. Defaults to ${DEFAULT_MODEL}. Omit unless the user asks for a specific model. To find valid IDs, run \`pi --list-models [search]\` in bash and join the provider and model columns with a slash (e.g. provider "openai-codex" + model "gpt-6.1-terra" -> "openai-codex/gpt-6.1-terra"). Never guess IDs.`,
-          default: DEFAULT_MODEL,
         }),
       ),
     }, { additionalProperties: false }),
 
     async execute(_toolCallId, params, signal, onUpdate, ctx) {
-      const modelRef = params.model?.trim() || DEFAULT_MODEL;
-      const slashIndex = modelRef.indexOf("/");
-      const model = slashIndex > 0
-        ? ctx.modelRegistry.find(modelRef.slice(0, slashIndex), modelRef.slice(slashIndex + 1))
-        : undefined;
-      if (!model) throw new Error(`Subagent model is not available: ${modelRef}. Use provider/model-id.`);
+      const model = ctx.model;
+      if (!model) throw new Error("Subagent cannot run: no active main thread model.");
       const thinkingLevel = params.thinkingLevel ?? DEFAULT_THINKING_LEVEL;
       const tools = [...new Set(pi.getActiveTools().filter((name) => !EXCLUDED_TOOLS.has(name)))];
 
@@ -436,6 +424,8 @@ export default function subagentsExtension(pi: ExtensionAPI) {
         });
         child = created.session;
         sessions.add(child);
+        run.thinkingLevel = child.thinkingLevel;
+        emitProgress();
         if (signal?.aborted) {
           await child.abort().catch(() => undefined);
           throw new Error("Subagent was aborted.");
@@ -561,7 +551,7 @@ export default function subagentsExtension(pi: ExtensionAPI) {
     renderCall(args, theme) {
       const thinkingLevel = args.thinkingLevel ?? DEFAULT_THINKING_LEVEL;
       return new Text(
-        `${theme.fg("toolTitle", theme.bold("subagent "))}${theme.fg("accent", args.title || "...")} ${theme.fg("muted", `(${args.model || DEFAULT_MODEL} · ${thinkingLevel})`)}`,
+        `${theme.fg("toolTitle", theme.bold("subagent "))}${theme.fg("accent", args.title || "...")} ${theme.fg("muted", `(${thinkingLevel})`)}`,
         0,
         0,
       );
