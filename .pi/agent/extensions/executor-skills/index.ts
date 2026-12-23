@@ -30,15 +30,27 @@ async function credentialsFor(): Promise<{ url: string; token: string }> {
   const url = mcpConfig?.mcpServers?.[SERVER_NAME]?.url;
   if (!url) throw new Error(`no "${SERVER_NAME}" server with a url in mcp.json`);
 
-  const auth = await readJson<Record<string, { tokens?: { access_token?: string }; tokensExpireAt?: number }>>(
-    join(agentDir, "mcp-auth.json"),
-  );
-  const entry = auth?.[`mcp__${SERVER_NAME}|${url}`];
-  const token = entry?.tokens?.access_token;
-  if (!token) throw new Error(`not signed in, run: pi mcp login ${SERVER_NAME}`);
-  // pi refreshes the token whenever it uses the server; we never refresh it ourselves.
-  if (entry.tokensExpireAt && entry.tokensExpireAt < Date.now() + 30_000) throw new Error("token expired");
-  return { url, token };
+  type Entry = { tokens?: { access_token?: string }; tokensExpireAt?: number };
+  const authPath = join(agentDir, "mcp-auth.json");
+  const readEntry = async () =>
+    (await readJson<Record<string, Entry>>(authPath))?.[`mcp__${SERVER_NAME}|${url}`];
+  const expired = (entry: Entry | undefined) =>
+    !entry?.tokens?.access_token ||
+    (entry.tokensExpireAt !== undefined && entry.tokensExpireAt < Date.now() + 30_000);
+
+  let entry = await readEntry();
+  if (!entry?.tokens?.access_token) throw new Error(`not signed in, run: pi mcp login ${SERVER_NAME}`);
+  if (expired(entry)) {
+    // Pi's MCP client refreshes the token when it connects, which starts just after this hook.
+    // Wait briefly for that refresh instead of failing with the cached bundle.
+    const deadline = Date.now() + 5_000;
+    while (expired(entry) && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      entry = await readEntry();
+    }
+    if (expired(entry)) throw new Error("token expired");
+  }
+  return { url, token: entry!.tokens!.access_token! };
 }
 
 async function fetchBundle(
